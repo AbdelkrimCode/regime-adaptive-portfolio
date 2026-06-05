@@ -2,13 +2,16 @@
 import os
 import numpy as np
 import pandas as pd
+from config import load_config
+
+CFG = load_config()
 
 PROCESSED_DIR = os.path.join(os.path.dirname(__file__), "processed")
 RETURNS_PATH  = os.path.join(PROCESSED_DIR, "returns.parquet")
 FEATURES_PATH = os.path.join(PROCESSED_DIR, "features.parquet")
 
-VOL_WINDOW  = 21   
-CORR_WINDOW = 63   
+VOL_WINDOW  = CFG["data"]["vol_window"]
+CORR_WINDOW = CFG["data"]["corr_window"]  
 
 
 def compute_returns(prices: pd.DataFrame) -> pd.DataFrame:

@@ -40,3 +40,7 @@ subperiods:
   "COVID+rates (2020-2024)":
     start: "2020-01-01"
     end:   "2024-12-31"
+    
+data:
+  vol_window: 21
+  corr_window: 63
