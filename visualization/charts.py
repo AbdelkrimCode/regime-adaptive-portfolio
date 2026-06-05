@@ -2,6 +2,8 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
 
 REGIME_COLORS = {
     "Bull":     "#2ecc71",
@@ -79,6 +81,35 @@ def plot_regime_overlay(backtest: pd.DataFrame, regimes: pd.Series, ax=None):
     ax.set_ylabel("Growth of $1")
     ax.grid(True, alpha=0.3)
     return ax
+
+def plot_pca_regimes(features_df: pd.DataFrame, regimes_df: pd.DataFrame, output_path: str = "data/pca_regimes.png") -> None:
+    common = features_df.index.intersection(regimes_df.index)
+    features_aligned = features_df.loc[common]
+    regimes_aligned = regimes_df.loc[common, "regime"]
+
+    scaler = StandardScaler()
+    features_scaled = scaler.fit_transform(features_aligned.values)
+
+    pca = PCA(n_components=2)
+    components = pca.fit_transform(features_scaled)
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    for regime, color in REGIME_COLORS.items():
+        mask = regimes_aligned == regime
+        ax.scatter(components[mask, 0], components[mask, 1],
+                   c=color, label=regime, alpha=0.4, s=10)
+
+    ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.1%} variance)")
+    ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.1%} variance)")
+    ax.set_title("PCA — Regime Separation in Feature Space")
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=150, bbox_inches="tight")
+    plt.close()
+    print(f"Saved to {output_path}")
 
 def run():
     backtest = pd.read_parquet("data/backtest_results.parquet")
